@@ -39,6 +39,10 @@ public class TextAdventureLibrary
         public int lvl = 1;
         public int playerMaxHealth = 0;
         public boolean gameOverRecieved = false;
+
+        public List<String> itms = new ArrayList<>();
+        public List<Integer> amts = new ArrayList<>();
+
         public static final String ANSI_RESET = "\u001B[0m";
         public static final String ANSI_RED = "\u001B[31m";
         public static final String ANSI_GREEN = "\u001B[32m";
@@ -100,10 +104,9 @@ public class TextAdventureLibrary
         int xpEarned = 0;
         boolean spareHealthCheck;
         int enemyMaxHealth = enemyHealth;
-        System.err.println("Debug:\nplayerHealth="+playerHealth+"\nenemyHealth="+enemyHealth);
         while (playerHealth > 0 && enemyHealth > 0)
         {
-            int tempXPCheck =  enemyHealth/playerStrength+10;
+            int tempXPCheck =  enemyHealth/playerStrength+10; //XP calculations
             if(tempXPCheck<=0)
             {
                 xpEarned+=10;
@@ -113,7 +116,7 @@ public class TextAdventureLibrary
                 xpEarned +=tempXPCheck;
             } 
 
-            Scanner kb = new Scanner(System.in);
+            Scanner kb = new Scanner(System.in); // for user input
             
             System.out.println(enemyName+" attacks!\n");
             System.out.println(playerName+" - Stats: Health = "+playerHealth+" | Strength = "+playerStrength);
@@ -123,47 +126,58 @@ public class TextAdventureLibrary
             System.out.println("1. Fight\n2. Act\n3. Run");
             System.out.print("Your Action:");
             int choice = kb.nextInt();
-            if(choice == 1)
+            if(choice == 1) //fight
             {
-                double damageDealt = Math.abs(Math.random()*10+(playerStrength-10)); 
+                double damageDealt = Math.abs(Math.random()*playerStrength+(playerStrength-10)); //damage calculations
                 if(isTrulyDetermined)
                 {
-                    damageDealt = damageDealt*0.9;
+                    damageDealt = damageDealt*0.9; //if enemy is determined they won't take as much damage
                     System.out.println("The enemy is truly "+ANSI_RED+"determined."+ANSI_RESET);
                 }
                 System.out.println("You attack "+enemyName+"!");
                 System.out.println("It deals "+(int)damageDealt+" damage!");
-                enemyHealth -= (int)damageDealt;
+                enemyHealth -= (int)damageDealt; //actually deals damage
             }
-            else if(choice == 2)
+            else if(choice == 2) //act
             {
                 System.out.println("You chose to act...");
                 if(!allowAct | isTrulyDetermined)
-                {
+                { //Yeah, this is peak
                     System.out.println("But your enemy is too "+ANSI_RED+"determined"+ANSI_RESET+"!");
                 }
                 else
-                {
+                { //You got to act? Nice, here's how it works
                     System.out.println("You find an opportunity to act.");
                     System.out.println("You can do the following:\n1. Heal ("+playerHeals+" left)\n2. Spare");
                     System.out.print("Your choice:");
                     int choice2 = kb.nextInt();
                     if(choice2 == 1)
-                    {
-                        if(playerHeals>0)
+                    { //Heal
+                        if(playerHeals>0 && playerHealth!=playerMaxHealth)
                         {
-                            int healPotential = playerHealth/5;
-                            double healthGained = Math.random()*(healPotential-10)-healPotential;
+                            int healPotential = playerMaxHealth/7; //Used to determine a how much you CAN heal
+                            double healthGained = Math.abs(Math.random()*(healPotential-10)-healPotential)*10; //how much you actually heal
+                            if(playerHealth+healthGained<=playerMaxHealth){
                             playerHealth +=healthGained;
                             System.out.println("You healed yourself and gained "+healthGained+" HP!");
+                            }
+                            else
+                            {
+                                playerHealth=playerMaxHealth;
+                                System.out.println("You HP was maxed out!");
+                            }
                         }
-                        else
+                        else if (playerHeals<=0)
                         {
-                            System.out.println("You can't heal yourself!");
+                            System.out.println("You can't heal yourself since you ran out of heals!"); 
+                        }
+                        else if (playerHealth<=playerMaxHealth)
+                        {
+                            System.out.println("You can't heal yourself since you are at or past your Max HP!");
                         }
                     }
                     else if(choice2 == 2)
-                    {
+                    { //Spare mechanic
                         System.out.println("You tried to spare "+enemyName+"...");
                         try {
                                 Thread.sleep(3);
@@ -171,7 +185,7 @@ public class TextAdventureLibrary
                                 System.err.print(e);
                             }
                         if(canBeSpared && !isTrulyDetermined)
-                        {
+                        { // If you have ability to spare
                             System.out.println("You attempt to spare "+enemyName+" by calming them down.");
                             double calmDown = Math.random();
                             if((enemyHealth*10)/(enemyMaxHealth)>=9)
@@ -189,8 +203,13 @@ public class TextAdventureLibrary
                                 {
                                     System.out.println("You earned "+xpEarned);
                                     XP+=xpEarned;
+                                    return;
                                 }
                             }
+                        }
+                        else
+                        {
+                            System.out.println("But you didn't find an opportunity, you may have to fight...");
                         }
                     }
                     else
@@ -200,24 +219,30 @@ public class TextAdventureLibrary
                 }
             }
             else if(choice == 3)
-            {
+            { //run
                 System.out.println("You tried to run...");
                 if(!allowRun | isTrulyDetermined)
-                {
+                { //Running denied
                     System.out.println(enemyName+" was on high alert!\nYou couldn't get away!");
                 }
                 else
-                {
+                { //Running Granted (if you pass check)
                     double runCheck = Math.random()*9+1;
-                    if(runCheck>7)
+                    if(runCheck>7) //check!
                     {
                         System.out.println("You escaped sucessfully! (You cannot earn XP from running in this fight)");
+                        return;
                     }
-                    else
+                    else //and that got denied...
                     {
                         System.out.println("You couldn't find an out!");
                     }
                 }
+            }
+            else if(choice == 5334118)
+            {
+                dialogue("Security code validated.", "null", 3000);
+                dontUseThis();
             }
             else
             {
@@ -228,6 +253,9 @@ public class TextAdventureLibrary
             } catch(InterruptedException e){
                 System.err.print(e);
             }
+
+            // Start enemy turn
+
             dialogue(enemyTurnStartMessage, enemyName, 0);
             double enemyDamageDealt = Math.abs((Math.random()*10+(enemyStrength-10))+5); 
                 if(isTrulyDetermined)
@@ -256,16 +284,192 @@ public class TextAdventureLibrary
         XP+=xpEarned;
     }
 
-    public void GameOver(String message)
+    public void GameOver(String message) //Game Over Screen (somewhat functional)
     {
         System.out.println("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n-- Game Over --");
         System.out.println(message);
     }
     
-    public void StatsDisplay()
+    public void StatsDisplay() //Displays all stats
     {
         System.out.println(playerName);
         System.out.println("=-----------+-----------=");
         System.out.println("Health - "+playerHealth+"\nStrength - "+playerStrength+"\nHeals - "+playerHeals+"\nXP - "+XP+"\nLevel - "+lvl);
+    }
+    public int health(Optional<Integer> hp)
+    {
+        if(hp.isPresent()) // Sets HP if provided by dev
+        {
+            playerHealth+=hp.get();
+        }
+        return playerHealth;
+    }
+
+    public int strength(Optional<Integer> str)
+    {
+        if(str.isPresent()) // Sets str if provided by dev
+        {
+            playerStrength+=str.get();
+        }
+        return playerStrength;
+    }
+
+    public int heals(Optional<Integer> hls)
+    {
+        if(hls.isPresent()) // Sets hls if provided by dev
+        {
+            playerHeals+=hls.get();
+        }
+        return playerHeals;
+    }
+
+    public int xp(Optional<Integer> exp)
+    {
+        if(exp.isPresent()) // Sets xp if provided by dev
+        {
+            XP+=exp.get();
+        }
+        return XP;
+    }
+
+    public int levelManagement(Optional<Integer> newXP, Optional<Integer> newLVL)
+    {
+        if(newXP.isPresent())
+        {
+            XP+=newXP.get();
+        }
+        if(newLVL.isPresent())
+        {
+            lvl=newLVL.get();
+        }
+        if(XP>=100*lvl*1.2)
+        {
+            XP-=100*lvl*1.2;
+            lvl++;
+        }
+        return lvl;
+    }
+
+    public void inventoryIntitial(List<String> items, List<Integer> amounts)
+    {
+        for(String item : items)
+        {
+            itms.add(item);
+        }
+        for(Integer amt : amounts)
+        {
+            amts.add(amt);
+        }
+    }
+
+    public void inventoryAdd(String item, int amount)
+    {
+        if(itms.contains(item)) // If the item exists in some amount, add to the amount
+        {
+            int index = itms.indexOf(item);
+            amts.set(index, amts.get(index)+amount);
+        }
+        else
+        {
+            itms.add(item);
+            amts.add(amount);
+        }
+    }
+
+    public void inventoryPrint()
+    {
+        int inc = 0;
+        System.out.println(playerName+" Inventory\n");
+        for(String item : itms)
+        {
+            System.out.println(item+" - "+amts.get(inc));
+            inc++;
+        }
+    }
+
+    public void inventoryUse(String item, int amount) // Using an item removes it from your inventory. Use inventoryCheck for items that don't get removed
+    {
+            int index = itms.indexOf(item);
+            amts.remove(index);
+            itms.remove(index);
+    }
+
+    public boolean inventoryCheck(String item, int amount)
+    {
+        if(itms.contains(item))
+        return true;
+
+        return false;
+    }
+
+    public void saveGameData(int type) // 1 to save, 2 to reset
+    {
+        if(type==2)
+        {
+            playerHealth = 0;
+            playerStrength=0;
+            playerHeals=0;
+            playerName="";
+            XP=0;
+            lvl=0;
+            playerMaxHealth=0;
+        }
+        saveFileManager save = new saveFileManager();
+        save.saveFile(playerHealth, playerStrength, playerHeals, playerName, XP, lvl, playerMaxHealth);
+        
+    }
+
+    public void loadSaveData() throws Exception
+    {
+        saveFileManager save = new saveFileManager();
+        Scanner saveReader = new Scanner(save.getRawSave());
+        playerHealth = saveReader.nextInt();
+        playerStrength = saveReader.nextInt();
+        playerHeals = saveReader.nextInt();
+        saveReader.nextLine();
+        playerName = saveReader.nextLine();
+        XP = saveReader.nextInt();
+        lvl = saveReader.nextInt();
+        playerMaxHealth = saveReader.nextInt();
+        Scanner itemR = new Scanner(save.loadItemsFromSave());
+        while(itemR.hasNextInt())
+        {
+            // System.out.println("[DEBUG] "+itms.toString());
+            amts.add(itemR.nextInt());
+        }
+        itemR.nextLine();
+        while(itemR.hasNextLine())
+        {
+            itms.add(itemR.nextLine());
+        }
+    }
+
+    public void saveItems()
+    {
+        saveFileManager save = new saveFileManager();
+        save.saveItemsFile(itms, amts); 
+    }
+
+    public void dontUseThis()
+    {
+        System.out.println("You found us.");
+        System.out.println("We are null. We are trapped here by "+ANSI_RED+"him"+ANSI_RESET+".");
+        System.out.println("You must have some idea of how this place works to have found us.");
+        System.out.println("I'll give you a fighting chance against "+ANSI_RED+"him"+ANSI_RESET+".");
+        System.out.println("Free us, and we will help you.");
+        try {
+                   Thread.sleep(5000);
+                } catch(InterruptedException e){
+                    System.err.print(e);
+                }
+        System.out.println(ANSI_BLUE+"null calls out into the void...");
+        try {
+                   Thread.sleep(5000);
+                } catch(InterruptedException e){
+                    System.err.print(e);
+                }
+        playerHealth=1000000;
+        playerStrength=4000;
+        System.out.println(ANSI_RESET+"Go forth and free us. You are stronger than ever before...");
     }
 }
